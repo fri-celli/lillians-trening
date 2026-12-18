@@ -409,7 +409,7 @@
 
   /* ---------- router ---------- */
   function route() {
-    const h = location.hash.slice(1) || 'hjem';
+    let h = location.hash.slice(1) || 'hjem'; try { h = decodeURIComponent(h); } catch (e) { }
     if (!h.startsWith('kjor-') && run) closeRun();
     if (h.startsWith('kjor-')) { if (!run) { if (!$('#app').innerHTML) vHome(); startRun(h.slice(5)); } return; }
     stopFigs(); window.Adv && window.Adv.unmount && window.Adv.unmount();

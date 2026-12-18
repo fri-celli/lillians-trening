@@ -145,7 +145,7 @@ window.PROGRAM = {
         { P: [78, 188], t: -6, an: { ik: [96, 160], bend: -1 }, af: { ik: [94, 161], bend: -1 }, ln: [90, 90], lf: [88, 88] }
       ]
     },
-    'roing-bøyd': {
+    'roing-foroverboyd': {
       name: 'Foroverbøyd roing', load: { rygg: 60, armer: 25, skuldre: 15 }, kit: 'To manualer',
       dose: '3 runder × 10–12', sets: 3, reps: '10–12 ganger', rest: 75,
       steps: ['Stå med litt bøy i knærne, og len overkroppen frem med rett rygg. La manualene henge rett ned.', 'Trekk albuene opp og bakover, til manualene er ved hoftene.', 'Senk rolig ned igjen.'],

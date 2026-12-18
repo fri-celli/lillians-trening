@@ -236,6 +236,19 @@ window.PROGRAM = {
         { P: [116, 188], N: [62, 190], an: [178, 178], af: [176, 176], ln: { ik: [160, 194] }, lf: { ik: [156, 194] } }
       ]
     },
+    'flies': {
+      name: 'Flyes liggende', load: { bryst: 75, skuldre: 20, armer: 5 }, kit: 'To manualer og en matte',
+      dose: '3 runder × 12–15', sets: 3, reps: '12–15 ganger', rest: 60,
+      steps: ['Ligg på ryggen med bøyde knær, og hold manualene rett over brystet med håndflatene mot hverandre.', 'Senk armene ut til siden i en stor bue, med en liten bøy i albuene, til overarmene nesten treffer gulvet.', 'Før armene opp igjen i samme bue, som om du klemmer et stort tre.'],
+      tip: 'Bruk lettere manualer enn på brystpress. Tenk bred bue, ikke press.',
+      careful: 'Hold den samme lille bøyen i albuene hele veien.',
+      view: 'side', tempo: [1.6, 0.4, 1.1, 0.5],
+      props: [{ t: 'mat', x: 18, w: 190 }, { t: 'db', on: ['an', 'af'], grip: 'neutral' }],
+      poses: [
+        { P: [116, 188], N: [62, 190], an: [180, 184], af: [178, 182], ln: { ik: [160, 194] }, lf: { ik: [156, 194] } },
+        { P: [116, 188], N: [62, 190], an: [180, 196], af: [178, 194], fly: 78, ln: { ik: [160, 194] }, lf: { ik: [156, 194] } }
+      ]
+    },
     'arnold': {
       name: 'Arnold press', load: { skuldre: 70, armer: 25, rygg: 5 }, kit: 'To manualer',
       dose: '3 runder × 10', sets: 3, reps: '10 ganger', rest: 75, video: 'videos/arnold.mp4',
@@ -395,7 +408,7 @@ window.PROGRAM = {
   },
 
   sessions: {
-    A: { name: 'Økt A', sub: 'Hele kroppen', minutes: 40, list: ['knebboy', 'armhevinger', 'pullups', 'markloft', 'arnold', 'facepull', 'triceps', 'handledd', 'planke'] },
+    A: { name: 'Økt A', sub: 'Hele kroppen', minutes: 45, list: ['knebboy', 'armhevinger', 'flies', 'pullups', 'markloft', 'arnold', 'facepull', 'triceps', 'handledd', 'planke'] },
     B: { name: 'Økt B', sub: 'Hele kroppen', minutes: 40, list: ['utfall', 'brystpress-gulv', 'nedtrekk', 'seteloft', 'sidehev', 'bicepscurl', 'hammercurl', 'handledd-revers', 'rygghev'] },
     balanse: { name: 'Balanse og holdning', sub: 'Kort og rolig', minutes: 15, list: ['ett-bein', 'sidesteg', 'strikk-ut', 'fuglehund', 'bondegang'] }
   },

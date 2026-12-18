@@ -67,6 +67,32 @@ window.PROGRAM = {
         { P: [94, 116], t: 68, an: [2, 2], af: [0, 0], ln: { ik: [114, 195] }, lf: { ik: [110, 195] } }
       ]
     },
+    'bulgarsk': {
+      name: 'Bulgarsk utfall', load: { bein: 50, sete: 40, mage: 10 }, kit: 'To manualer og en stol eller sofa',
+      dose: '3 runder × 10 per bein', sets: 3, reps: '10 per bein', rest: 75,
+      steps: ['Stå med ryggen til en stol, og legg vristen på den bakre foten opp på setet.', 'Hold en manual i hver hånd. Senk deg rett ned til det fremre låret er nesten vannrett.', 'Press deg opp gjennom hælen på det fremre beinet. Bytt bein etter runden.'],
+      tip: 'Den tøffeste beinøvelsen i programmet. Når 10 går lett, ta tyngre manualer.',
+      careful: 'Det fremre kneet peker samme vei som tærne. Overkroppen er rett, med et lite lean frem.',
+      view: 'side', tempo: [1.6, 0.4, 1.1, 0.5],
+      props: [{ t: 'bench', x: 20, w: 46, y: 158 }, { t: 'db', on: ['an', 'af'] }],
+      poses: [
+        { P: [110, 117], t: 4, an: [4, 2], af: [-2, -2], ln: { ik: [126, 195] }, lf: { ik: [48, 152], bend: 1, toe: [36, 158] } },
+        { P: [100, 147], t: 10, an: [8, 6], af: [4, 4], ln: { ik: [126, 195] }, lf: { ik: [48, 152], bend: 1, toe: [36, 158] } }
+      ]
+    },
+    'beinapner': {
+      name: 'Beinåpner med strikk', load: { sete: 80, bein: 20 }, kit: 'Treningsstrikk',
+      dose: '3 runder × 15 per bein', sets: 3, reps: '15 per bein', rest: 45,
+      steps: ['Ha strikken rundt beina, like over anklene. Støtt deg lett mot en vegg eller stolrygg.', 'Før det ene beinet rett ut til siden mot strikken, med tærne pekende frem.', 'Hold et sekund ute, og før beinet rolig tilbake. Bytt bein etter runden.'],
+      tip: 'Treffer setemusklene på siden av hoften. Tyngre: flytt strikken ned til føttene, eller bruk en strammere strikk.',
+      careful: 'Overkroppen står stille. Det er bare beinet som beveger seg.',
+      view: 'front', tempo: [0.9, 0.6, 1.2, 0.4],
+      props: [{ t: 'band', from: 'll', to: 'lr', at: 'ankle' }],
+      poses: [
+        { P: [110, 114], ar: [8, 4], al: [8, 4], lr: [2, 2], ll: [1, 1] },
+        { P: [106, 114], ar: [8, 4], al: [8, 4], lr: [32, 32], ll: [0, 0] }
+      ]
+    },
     'seteloft': {
       name: 'Seteløft med manual', load: { sete: 65, bein: 20, mage: 15 }, kit: 'Én manual og en matte',
       dose: '3 runder × 12', sets: 3, reps: '12 ganger', rest: 60,
@@ -408,24 +434,27 @@ window.PROGRAM = {
   },
 
   sessions: {
-    A: { name: 'Økt A', sub: 'Hele kroppen', minutes: 45, list: ['knebboy', 'armhevinger', 'flies', 'pullups', 'markloft', 'arnold', 'facepull', 'triceps', 'handledd', 'planke'] },
-    B: { name: 'Økt B', sub: 'Hele kroppen', minutes: 40, list: ['utfall', 'brystpress-gulv', 'nedtrekk', 'seteloft', 'sidehev', 'bicepscurl', 'hammercurl', 'handledd-revers', 'rygghev'] },
-    balanse: { name: 'Balanse og holdning', sub: 'Kort og rolig', minutes: 15, list: ['ett-bein', 'sidesteg', 'strikk-ut', 'fuglehund', 'bondegang'] }
+    overA: { name: 'Overkropp A', sub: 'Skuldre, bryst og triceps', minutes: 40, list: ['armhevinger', 'brystpress-gulv', 'flies', 'arnold', 'sidehev', 'triceps', 'kickback', 'planke'] },
+    bein: { name: 'Underkropp', sub: 'Bein og sete', minutes: 30, list: ['knebboy', 'bulgarsk', 'beinapner'] },
+    overB: { name: 'Overkropp B', sub: 'Rygg, biceps og underarmer', minutes: 40, list: ['pullups', 'nedtrekk', 'facepull', 'rygghev', 'bicepscurl', 'hammercurl', 'handledd', 'handledd-revers'] },
+    over: { name: 'Overkropp', sub: 'Hele overkroppen', minutes: 45, list: ['armhevinger', 'pullups', 'arnold', 'nedtrekk', 'flies', 'facepull', 'bicepscurl', 'triceps', 'handledd'] },
+    balanse: { name: 'Balanse og holdning', sub: 'Ekstra, når du vil', minutes: 15, list: ['ett-bein', 'sidesteg', 'strikk-ut', 'fuglehund', 'bondegang'] }
   },
+  // the plan runs as a cycle, not on fixed weekdays: after the last session comes the next one in the list
+  plans: {
+    tredelt: { name: 'Tredelt', tag: 'Anbefalt', desc: 'Overkropp A, underkropp, overkropp B, hviledag. Så starter den på nytt.', cycle: ['overA', 'bein', 'overB', 'hvile'] },
+    todelt: { name: 'Todelt', desc: 'Overkropp, underkropp, hviledag. Så starter den på nytt.', cycle: ['over', 'bein', 'hvile'] }
+  },
+  defaultPlan: 'tredelt',
   warmup: 'marsj',
   greeting: { video: 'videos/hilsen-2026.mp4', poster: 'videos/hilsen-2026.jpg', title: 'Julehilsen fra Frikk 2026' },
   greetingOld: { video: 'videos/hilsen.mp4', poster: 'videos/hilsen.jpg', title: 'Julehilsen fra Frikk 2025' },
   tipsVideo: { video: 'videos/tips.mp4', poster: 'videos/tips.jpg' },
 
-  week: [
-    // 0 = søndag ... 6 = lørdag. 'styrke' veksler mellom A og B automatisk.
-    { day: 1, type: 'styrke' }, { day: 2, type: 'balanse' }, { day: 3, type: 'styrke' },
-    { day: 4, type: 'balanse' }, { day: 5, type: 'styrke' }, { day: 6, type: 'balanse' }
-  ],
-
   about: [
     ['Du er klar for mer', 'Basert på fremgangen din i fjor kan du øke vekten på de fleste øvelsene, så lenge du klarer 12–15 repetisjoner med god form.'],
-    ['Hvor ofte?', 'Tren styrke 2–3 dager i uken, med en hviledag mellom. På dagene imellom kan du ta balanse- og holdningsøkten.'],
+    ['Hvordan er planen bygget opp?', 'Du følger en fast rekkefølge: overkropp A (skuldre, bryst og triceps), underkropp, overkropp B (rygg, biceps og underarmer), og så en hviledag. Så starter den på nytt. Appen holder styr på hvilken økt som er neste. Vil du heller ha to økter, kan du velge «Todelt» under Innstillinger.'],
+    ['Hvis jeg hopper over en dag?', 'Ingen fare. Appen hopper ikke over økter, den tar bare den neste i rekken når du trener igjen.'],
     ['Hvor mange ganger?', '3 runder med 10–15 repetisjoner. De siste 2–3 skal kjennes tunge, men fortsatt med fin teknikk.'],
     ['Når skal jeg øke?', 'Klarer du 15 med god form i alle rundene, er det på tide med tyngre manualer eller strammere strikk.'],
     ['Tempo', 'Kontrollert ned, kraftig opp. Rolig på vei ned gir mest effekt.'],

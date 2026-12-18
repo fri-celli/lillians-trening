@@ -24,19 +24,44 @@
   const monday = (d = new Date()) => { const m = new Date(d.getFullYear(), d.getMonth(), d.getDate()); m.setDate(m.getDate() - ((m.getDay() + 6) % 7)); return m; };
 
   /* ---------- plan logic ---------- */
-  const planFor = wd => (P.week.find(w => w.day === wd) || { type: 'hvile' }).type;
-  const lastStrength = () => [...st.log].reverse().find(l => l.s === 'A' || l.s === 'B');
-  const nextStrength = () => { const l = lastStrength(); return l && l.s === 'A' ? 'B' : 'A'; };
+  // the plan is a cycle (e.g. overkropp A, underkropp, overkropp B, hvile), not tied to weekdays
+  const plan = () => P.plans[st.plan] || P.plans[P.defaultPlan];
+  const cyc = () => plan().cycle;
+  const isStrength = k => k !== 'balanse' && !!SESS_[k];
+  const SESS_ = P.sessions;
+  const daysBetween = (a, b) => Math.round((new Date(b + 'T12:00') - new Date(a + 'T12:00')) / 864e5);
+  const lastStrength = () => [...st.log].reverse().find(l => cyc().includes(l.s));
+  // position in the cycle for today; idle days only use up rest days, never a session
+  function cyclePos() {
+    const c = cyc(), l = lastStrength();
+    if (!l) return { p: 0, doneToday: false };
+    const i = c.indexOf(l.s), gap = daysBetween(l.d, today());
+    if (gap <= 0) return { p: i, doneToday: true };
+    let p = i + 1;
+    for (let d = 1; d < gap; d++) if (c[p % c.length] === 'hvile') p++;
+    return { p, doneToday: false };
+  }
+  const nextAfter = p => { const c = cyc(); for (let k = 1; k <= c.length; k++) { const x = c[(p + k) % c.length]; if (x !== 'hvile') return x; } return c[0]; };
+  const nextStrength = () => { const { p, doneToday } = cyclePos(), c = cyc(); const x = c[p % c.length]; return doneToday ? nextAfter(p) : x === 'hvile' ? nextAfter(p) : x; };
   const trainedOn = k => st.log.some(l => l.d === k);
-  const weekCount = () => { const m = monday(); let n = 0; for (let i = 0; i < 7; i++) { const d = new Date(m); d.setDate(m.getDate() + i); n += st.log.filter(l => l.d === dkey(d) && l.s !== 'balanse').length ? 1 : 0; } return n; };
+  const weekCount = () => { const m = monday(); let n = 0; for (let i = 0; i < 7; i++) { const d = new Date(m); d.setDate(m.getDate() + i); n += st.log.filter(l => l.d === dkey(d) && isStrength(l.s)).length ? 1 : 0; } return n; };
   function suggestion() {
-    const wd = new Date().getDay(), type = planFor(wd);
     const t = st.log.filter(l => l.d === today());
     if (t.length) return { done: true, did: t.map(l => l.s) };
-    if (type === 'styrke') return { id: nextStrength() };
-    if (type === 'balanse') return { id: 'balanse' };
-    return { rest: true, id: nextStrength() };
+    const { p } = cyclePos(), c = cyc(), x = c[p % c.length];
+    if (x === 'hvile') return { rest: true, id: nextAfter(p) };
+    return { id: x };
   }
+  // what the next 7 days look like from today
+  function upcoming() {
+    const { p, doneToday } = cyclePos(), c = cyc(), out = [];
+    const todayItem = doneToday ? (st.log.filter(l => l.d === today()).map(l => l.s).find(x => c.includes(x)) || c[p % c.length]) : c[p % c.length];
+    out.push(todayItem);
+    let q = doneToday ? p + 1 : p + 1;
+    for (let i = 1; i < 7; i++) out.push(c[(q++) % c.length]);
+    return out;
+  }
+  const CODE = { overA: 'OA', overB: 'OB', over: 'O', bein: 'U', hvile: '–', balanse: 'B' };
 
   /* ---------- icons ---------- */
   const I = {
@@ -88,21 +113,22 @@
     let todayCard;
     if (s.done) {
       const onlyBal = s.did.every(x => x === 'balanse'), nx = onlyBal ? nextStrength() : 'balanse';
-      todayCard = `<div class="today"><div><div class="k">I DAG</div><h2>Du har trent i dag!</h2><p>Godt jobbet. ${onlyBal ? 'Vil du ta en styrkeøkt også?' : 'Hvil gjerne, eller ta en kort balanseøkt.'}</p></div><div class="fig" data-fig="${onlyBal ? 'knebboy' : 'tahev'}" data-still></div>
+      const tomorrow = upcoming()[1];
+      todayCard = `<div class="today"><div><div class="k">I DAG</div><h2>Du har trent i dag!</h2><p>Godt jobbet. ${onlyBal ? 'Vil du ta en styrkeøkt også?' : tomorrow === 'hvile' ? 'I morgen er hviledag.' : `Neste gang: ${SESS[tomorrow] ? SESS[tomorrow].name : ''}.`}</p></div><div class="fig" data-fig="${onlyBal ? 'knebboy' : 'tahev'}" data-still></div>
       <a class="btn main go" href="#kjor-${nx}">${I.play}${SESS[nx].name}, ${SESS[nx].minutes} min</a></div>`;
     }
     else {
       const ses = SESS[s.id], first = ses.list[0];
-      todayCard = `<div class="today"><div><div class="k">${s.rest ? 'HVILEDAG, MEN DU KAN TRENE' : 'DAGENS ØKT'}</div><h2>${ses.name}</h2><p>${ses.sub} · ca. ${ses.minutes} min · ${ses.list.length} øvelser</p></div>
+      todayCard = `<div class="today"><div><div class="k">${s.rest ? 'HVILEDAG I DAG. NESTE ØKT ER' : 'DAGENS ØKT'}</div><h2>${ses.name}</h2><p>${ses.sub} · ca. ${ses.minutes} min · ${ses.list.length} øvelser</p></div>
         <div class="fig" data-fig="${first}" data-still></div><a class="btn main go" href="#kjor-${s.id}">${I.play}Start økten</a></div>`;
     }
-    const m = monday(), wd = now.getDay();
+    const wd = now.getDay(), up = upcoming();
     let week = '';
     for (let i = 0; i < 7; i++) {
-      const d = new Date(m); d.setDate(m.getDate() + i);
-      const t = planFor(d.getDay()), done = trainedOn(dkey(d));
-      const cls = (t === 'balanse' ? ' bal' : t === 'hvile' ? ' rest' : '') + (done ? ' done' : '') + (d.getDay() === wd ? ' now' : '');
-      week += `<div class="day${cls}" aria-label="${DAYS[d.getDay()]}: ${done ? 'trent' : t}"><b>${DSHORT[d.getDay()]}</b><i>${done ? '✓' : t === 'styrke' ? 'S' : t === 'balanse' ? 'B' : '–'}</i></div>`;
+      const d = new Date(now); d.setDate(now.getDate() + i);
+      const t = up[i], done = i === 0 && trainedOn(today());
+      const cls = (t === 'hvile' ? ' rest' : t === 'bein' ? ' bal' : '') + (done ? ' done' : '') + (i === 0 ? ' now' : '');
+      week += `<div class="day${cls}" aria-label="${DAYS[d.getDay()]}: ${done ? 'trent' : t === 'hvile' ? 'hvile' : SESS[t].name}"><b>${DSHORT[d.getDay()]}</b><i>${done ? '✓' : CODE[t] || '·'}</i></div>`;
     }
     const n = weekCount();
     app.innerHTML = `<div class="wrap">
@@ -112,7 +138,7 @@
       <p class="ask">Hva vil du trene i dag?</p>
       ${todayCard}
       <div class="week">${week}</div>
-      <p class="weekline">S = styrke · B = balanse. ${n ? `Du har tatt ${n} styrkeøkt${n > 1 ? 'er' : ''} denne uken.` : 'Målet er 2–3 styrkeøkter i uken.'}</p>
+      <p class="weekline">${plan().cycle.includes('overA') ? 'OA = overkropp A · U = underkropp · OB = overkropp B' : 'O = overkropp · U = underkropp'} · – = hvile.${n ? ` Du har trent ${n} gang${n > 1 ? 'er' : ''} denne uken.` : ''}</p>
       <div class="note level"><b>KLAR FOR MER</b>Basert på fremgangen din i fjor kan du øke vekten på de fleste øvelsene, så lenge du klarer 12–15 repetisjoner med god form.</div>
       ${P.greeting ? `<a class="hilsen" href="#hilsen"><img src="${P.greeting.poster}" alt=""><span class="pl">${I.play}</span><div><b>${P.greeting.title}</b><span>Trykk for å se videoen</span></div></a>` : ''}
       <h2 class="sec">Velg en kroppsdel</h2>
@@ -125,7 +151,7 @@
       <div class="more">
         <a class="row" href="#okter"><span class="ic">${I.list}</span><div><b>Alle øktene</b><span>Økt A, Økt B og balanse</span></div>${I.chev}</a>
         <a class="row" href="#fremgang"><span class="ic">${I.chart}</span><div><b>Min fremgang</b><span>Se hvor mye du har trent</span></div>${I.chev}</a>
-        <a class="row" href="#om"><span class="ic">${I.info}</span><div><b>Slik trener du</b><span>Hvor ofte, hvor tungt, og når du skal øke</span></div>${I.chev}</a>
+        <a class="row" href="#om"><span class="ic">${I.info}</span><div><b>Slik trener du</b><span>Planen, hvor tungt, og når du skal øke</span></div>${I.chev}</a>
         <a class="row" href="#innstillinger"><span class="ic">${I.gear}</span><div><b>Innstillinger</b><span>Større tekst og 3D-visning</span></div>${I.chev}</a>
       </div>
       <p class="foot">Laget med omtanke av Frikk og Karianne.</p></div>`;
@@ -222,8 +248,8 @@
 
   function vSessions() {
     app.innerHTML = `<div class="wrap"><div class="bar">${backBtn()}</div><h1 class="hello" style="font-size:1.9rem">Øktene</h1>
-      <p class="ask">Veksle mellom Økt A og Økt B, 2–3 ganger i uken. Balanseøkten kan du ta når du vil.</p>
-      <div class="slist">${Object.entries(SESS).map(([k, s]) => `<a class="scard" href="#okt-${k}" style="text-decoration:none"><h3>${s.name}</h3><span class="t">${s.minutes} min</span><p>${s.sub} · ${s.list.map(x => EX[x].name).join(', ')}</p></a>`).join('')}</div></div>`;
+      <p class="ask">Plan: <b>${plan().name}</b>. ${plan().desc} Balanseøkten kan du ta som ekstra når du vil.</p>
+      <div class="slist">${[...new Set([...plan().cycle.filter(x => x !== 'hvile'), 'balanse'])].map(k => [k, SESS[k]]).map(([k, s]) => `<a class="scard" href="#okt-${k}" style="text-decoration:none"><h3>${s.name}</h3><span class="t">${s.minutes} min</span><p>${s.sub} · ${s.list.map(x => EX[x].name).join(', ')}</p></a>`).join('')}</div></div>`;
   }
   function vSession(k) {
     const s = SESS[k]; if (!s) return vSessions();
@@ -251,6 +277,8 @@
     app.innerHTML = `<div class="wrap"><div class="bar">${backBtn()}</div><h1 class="hello" style="font-size:1.9rem">Innstillinger</h1>
       <h2 class="sec">Tekststørrelse</h2>
       <div class="sizes" role="group">${[['normal', 'Normal'], ['stor', 'Stor'], ['ekstra', 'Ekstra stor']].map(([v, l]) => `<button data-size="${v}" aria-pressed="${st.size === v}">${l}</button>`).join('')}</div>
+      <h2 class="sec">Treningsplan</h2>
+      <div class="more" style="margin-top:0">${Object.entries(P.plans).map(([k, p]) => `<button class="row" data-plan="${k}"><span class="ic">${I.list}</span><div><b>${p.name}${p.tag ? ' (' + p.tag.toLowerCase() + ')' : ''}${plan() === p ? ' ✓' : ''}</b><span>${p.desc}</span></div></button>`).join('')}</div>
       <h2 class="sec">Visning</h2>
       <div class="more" style="margin-top:0">
         <button class="row" data-mode="enkel"><span class="ic">${I.list}</span><div><b>Enkel visning</b><span>Stor tekst og store knapper${st.mode === 'enkel' ? ' (i bruk)' : ''}</span></div></button>
@@ -259,6 +287,7 @@
       <h2 class="sec">Legg appen på hjem-skjermen</h2>
       <div class="qa"><div><b>iPhone</b><p>Trykk på del-knappen nederst i Safari, og velg «Legg til på Hjem-skjerm».</p></div></div></div>`;
     $$('.sizes button').forEach(b => b.onclick = () => { st.size = b.dataset.size; save(); applySize(); vSettings(); });
+    $$('[data-plan]').forEach(b => b.onclick = () => { st.plan = b.dataset.plan; save(); toast('Planen er endret til ' + P.plans[st.plan].name.toLowerCase() + '.'); vSettings(); });
     $$('[data-mode]').forEach(b => b.onclick = () => { setMode(b.dataset.mode); location.hash = 'hjem'; });
   }
 
@@ -393,7 +422,7 @@
     logRun();
     const min = st.log[st.log.length - 1].min, n = weekCount();
     shell(`<div class="cheer"><div class="big">🎉</div><h2>Bra jobbet, ${P.name}!</h2>
-      <p>Du fullførte ${run.s.name} på ${min} minutt${min > 1 ? 'er' : ''}.${run.k !== 'balanse' ? ` Det er styrkeøkt nummer ${n} denne uken.` : ''}</p></div>
+      <p>Du fullførte ${run.s.name} på ${min} minutt${min > 1 ? 'er' : ''}.${run.k !== 'balanse' ? ` Det er økt nummer ${n} denne uken.` : ''}</p></div>
       <div class="act"><button class="btn big teal" id="e-home">Tilbake til start</button></div>`, 1);
     beep();
     $('#e-home').onclick = () => history.back();

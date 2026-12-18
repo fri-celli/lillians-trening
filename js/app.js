@@ -128,7 +128,7 @@
         <a class="row" href="#om"><span class="ic">${I.info}</span><div><b>Slik trener du</b><span>Hvor ofte, hvor tungt, og når du skal øke</span></div>${I.chev}</a>
         <a class="row" href="#innstillinger"><span class="ic">${I.gear}</span><div><b>Innstillinger</b><span>Større tekst og 3D-visning</span></div>${I.chev}</a>
       </div>
-      <p class="foot">Laget med omtanke av Frikk.</p></div>`;
+      <p class="foot">Laget med omtanke av Frikk og Karianne.</p></div>`;
     body2d($('#body2d'), 'front');
     $('#toadv').onclick = () => api.setMode('avansert');
     $$('.flip button').forEach(b => b.onclick = () => { $$('.flip button').forEach(x => x.setAttribute('aria-pressed', x === b)); body2d($('#body2d'), b.dataset.view); });
@@ -243,7 +243,7 @@
 
   function vGreeting() {
     app.innerHTML = `<div class="wrap"><div class="bar">${backBtn()}</div><h1 class="hello" style="font-size:1.9rem">${P.greeting.title}</h1>
-      <p class="ask">Frikk forteller om det nye programmet han har laget til deg.</p>
+      <p class="ask">Frikk forteller om det nye programmet. En gave fra Frikk og Karianne.</p>
       <div class="stage"><video class="frikk" src="${P.greeting.video}" poster="${P.greeting.poster}" controls playsinline preload="metadata" autoplay></video></div>
       ${P.greetingOld ? `<h2 class="sec">${P.greetingOld.title}</h2><p class="kit">Hilsenen fra i fjor, da det første programmet kom.</p><div class="stage"><video class="frikk" src="${P.greetingOld.video}" poster="${P.greetingOld.poster}" controls playsinline preload="none"></video></div>` : ''}</div>`;
   }

@@ -2,6 +2,8 @@
    Alt innhold ligger her. For å legge til en video: sett video: 'videos/filnavn.mp4' på øvelsen, eller videos: [{ src, t }] for flere. */
 window.PROGRAM = {
   name: 'Lillian',
+  credit: 'Laget med omtanke av Frikk og Karianne.',
+  note: { title: 'KLAR FOR MER', text: 'Basert på fremgangen din i fjor kan du øke vekten på de fleste øvelsene, så lenge du klarer 12–15 repetisjoner med god form.' },
 
   areas: [
     { id: 'skuldre', name: 'Skuldre', why: 'Sterke skuldre gjør det lettere å løfte ting opp i hyller og over hodet.' },
@@ -434,11 +436,11 @@ window.PROGRAM = {
   },
 
   sessions: {
-    overA: { name: 'Overkropp A', sub: 'Skuldre, bryst og triceps', minutes: 40, list: ['armhevinger', 'brystpress-gulv', 'flies', 'arnold', 'sidehev', 'triceps', 'kickback', 'planke'] },
-    bein: { name: 'Underkropp', sub: 'Bein og sete', minutes: 30, list: ['knebboy', 'bulgarsk', 'beinapner'] },
-    overB: { name: 'Overkropp B', sub: 'Rygg, biceps og underarmer', minutes: 40, list: ['pullups', 'nedtrekk', 'facepull', 'rygghev', 'bicepscurl', 'hammercurl', 'handledd', 'handledd-revers'] },
-    over: { name: 'Overkropp', sub: 'Hele overkroppen', minutes: 45, list: ['armhevinger', 'pullups', 'arnold', 'nedtrekk', 'flies', 'facepull', 'bicepscurl', 'triceps', 'handledd'] },
-    balanse: { name: 'Balanse og holdning', sub: 'Ekstra, når du vil', minutes: 15, list: ['ett-bein', 'sidesteg', 'strikk-ut', 'fuglehund', 'bondegang'] }
+    overA: { name: 'Overkropp A', code: 'OA', sub: 'Skuldre, bryst og triceps', minutes: 40, list: ['armhevinger', 'brystpress-gulv', 'flies', 'arnold', 'sidehev', 'triceps', 'kickback', 'planke'] },
+    bein: { name: 'Underkropp', code: 'U', sub: 'Bein og sete', minutes: 30, list: ['knebboy', 'bulgarsk', 'beinapner'] },
+    overB: { name: 'Overkropp B', code: 'OB', sub: 'Rygg, biceps og underarmer', minutes: 40, list: ['pullups', 'nedtrekk', 'facepull', 'rygghev', 'bicepscurl', 'hammercurl', 'handledd', 'handledd-revers'] },
+    over: { name: 'Overkropp', code: 'O', sub: 'Hele overkroppen', minutes: 45, list: ['armhevinger', 'pullups', 'arnold', 'nedtrekk', 'flies', 'facepull', 'bicepscurl', 'triceps', 'handledd'] },
+    balanse: { name: 'Balanse og holdning', code: 'B', sub: 'Ekstra, når du vil', minutes: 15, list: ['ett-bein', 'sidesteg', 'strikk-ut', 'fuglehund', 'bondegang'] }
   },
   // the plan runs as a cycle, not on fixed weekdays: after the last session comes the next one in the list
   plans: {

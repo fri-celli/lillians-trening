@@ -41,6 +41,8 @@
     for (let d = 1; d < gap; d++) if (c[p % c.length] === 'hvile') p++;
     return { p, doneToday: false };
   }
+  // sessions that are in no plan's cycle, offered as extras
+  const extras = () => Object.keys(SESS_).filter(k => !Object.values(P.plans).some(p => p.cycle.includes(k)));
   const nextAfter = p => { const c = cyc(); for (let k = 1; k <= c.length; k++) { const x = c[(p + k) % c.length]; if (x !== 'hvile') return x; } return c[0]; };
   const nextStrength = () => { const { p, doneToday } = cyclePos(), c = cyc(); const x = c[p % c.length]; return doneToday ? nextAfter(p) : x === 'hvile' ? nextAfter(p) : x; };
   const trainedOn = k => st.log.some(l => l.d === k);
@@ -86,9 +88,10 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const mountFigs = (root = app) => $$('[data-fig]', root).forEach(b => {
     const id = b.dataset.fig, still = b.hasAttribute('data-still');
-    if (ANIM.has(id)) {
-      if (still || calm) { b.innerHTML = `<img class="anim" src="anim/${id}.jpg" alt="${EX[id].name}" loading="lazy" decoding="async">`; return; }
-      b.innerHTML = `<video class="anim" src="anim/${id}.mp4" poster="anim/${id}.jpg" muted loop playsinline ${b.hidden ? '' : 'autoplay'} preload="${b.hidden ? 'none' : 'auto'}" aria-label="${EX[id].name}, animasjon"></video>`;
+    const clip = (EX[id] && EX[id].anim) || id;
+    if (ANIM.has(clip)) {
+      if (still || calm) { b.innerHTML = `<img class="anim" src="anim/${clip}.jpg" alt="${EX[id].name}" loading="lazy" decoding="async">`; return; }
+      b.innerHTML = `<video class="anim" src="anim/${clip}.mp4" poster="anim/${clip}.jpg" muted loop playsinline ${b.hidden ? '' : 'autoplay'} preload="${b.hidden ? 'none' : 'auto'}" aria-label="${EX[id].name}, animasjon"></video>`;
       const v = b.firstChild; v.addEventListener('error', () => figs.push(Figure.mount(b, EX[id])), { once: true });
       if (!b.hidden) { const p = v.play && v.play(); if (p && p.catch) p.catch(() => { }); }
       return;
@@ -112,9 +115,9 @@
     const now = new Date(), s = suggestion();
     let todayCard;
     if (s.done) {
-      const onlyBal = s.did.every(x => x === 'balanse'), nx = onlyBal ? nextStrength() : 'balanse';
+      const onlyBal = s.did.every(x => extras().includes(x)), nx = onlyBal ? nextStrength() : (extras()[0] || nextStrength());
       const tomorrow = upcoming()[1];
-      todayCard = `<div class="today"><div><div class="k">I DAG</div><h2>Du har trent i dag!</h2><p>Godt jobbet. ${onlyBal ? 'Vil du ta en styrkeøkt også?' : tomorrow === 'hvile' ? 'I morgen er hviledag.' : `Neste gang: ${SESS[tomorrow] ? SESS[tomorrow].name : ''}.`}</p></div><div class="fig" data-fig="${onlyBal ? 'knebboy' : 'tahev'}" data-still></div>
+      todayCard = `<div class="today"><div><div class="k">I DAG</div><h2>Du har trent i dag!</h2><p>Godt jobbet. ${onlyBal ? 'Vil du ta en styrkeøkt også?' : tomorrow === 'hvile' ? 'I morgen er hviledag.' : `Neste gang: ${SESS[tomorrow] ? SESS[tomorrow].name : ''}.`}</p></div><div class="fig" data-fig="${SESS[nx].list[0]}" data-still></div>
       <a class="btn main go" href="#kjor-${nx}">${I.play}${SESS[nx].name}, ${SESS[nx].minutes} min</a></div>`;
     }
     else {
@@ -128,7 +131,7 @@
       const d = new Date(now); d.setDate(now.getDate() + i);
       const t = up[i], done = i === 0 && trainedOn(today());
       const cls = (t === 'hvile' ? ' rest' : t === 'bein' ? ' bal' : '') + (done ? ' done' : '') + (i === 0 ? ' now' : '');
-      week += `<div class="day${cls}" aria-label="${DAYS[d.getDay()]}: ${done ? 'trent' : t === 'hvile' ? 'hvile' : SESS[t].name}"><b>${DSHORT[d.getDay()]}</b><i>${done ? '✓' : CODE[t] || '·'}</i></div>`;
+      week += `<div class="day${cls}" aria-label="${DAYS[d.getDay()]}: ${done ? 'trent' : t === 'hvile' ? 'hvile' : SESS[t].name}"><b>${DSHORT[d.getDay()]}</b><i>${done ? '✓' : (SESS[t] && SESS[t].code) || '–'}</i></div>`;
     }
     const n = weekCount();
     app.innerHTML = `<div class="wrap">
@@ -138,8 +141,8 @@
       <p class="ask">Hva vil du trene i dag?</p>
       ${todayCard}
       <div class="week">${week}</div>
-      <p class="weekline">${plan().cycle.includes('overA') ? 'OA = overkropp A · U = underkropp · OB = overkropp B' : 'O = overkropp · U = underkropp'} · – = hvile.${n ? ` Du har trent ${n} gang${n > 1 ? 'er' : ''} denne uken.` : ''}</p>
-      <div class="note level"><b>KLAR FOR MER</b>Basert på fremgangen din i fjor kan du øke vekten på de fleste øvelsene, så lenge du klarer 12–15 repetisjoner med god form.</div>
+      <p class="weekline">${[...new Set(plan().cycle.filter(x => x !== 'hvile'))].map(k => SESS[k].code + ' = ' + SESS[k].name).join(' · ')} · – = hvile.${n ? ` Du har trent ${n} gang${n > 1 ? 'er' : ''} denne uken.` : ''}</p>
+      ${P.note ? `<div class="note level"><b>${P.note.title}</b>${P.note.text}</div>` : ''}
       ${P.greeting ? `<a class="hilsen" href="#hilsen"><img src="${P.greeting.poster}" alt=""><span class="pl">${I.play}</span><div><b>${P.greeting.title}</b><span>Trykk for å se videoen</span></div></a>` : ''}
       <h2 class="sec">Velg en kroppsdel</h2>
       <div class="bodybox">
@@ -154,7 +157,7 @@
         <a class="row" href="#om"><span class="ic">${I.info}</span><div><b>Slik trener du</b><span>Planen, hvor tungt, og når du skal øke</span></div>${I.chev}</a>
         <a class="row" href="#innstillinger"><span class="ic">${I.gear}</span><div><b>Innstillinger</b><span>Større tekst og 3D-visning</span></div>${I.chev}</a>
       </div>
-      <p class="foot">Laget med omtanke av Frikk og Karianne.</p></div>`;
+      <p class="foot">${P.credit || ''}</p></div>`;
     body2d($('#body2d'), 'front');
     $('#toadv').onclick = () => api.setMode('avansert');
     $$('.flip button').forEach(b => b.onclick = () => { $$('.flip button').forEach(x => x.setAttribute('aria-pressed', x === b)); body2d($('#body2d'), b.dataset.view); });
@@ -248,8 +251,8 @@
 
   function vSessions() {
     app.innerHTML = `<div class="wrap"><div class="bar">${backBtn()}</div><h1 class="hello" style="font-size:1.9rem">Øktene</h1>
-      <p class="ask">Plan: <b>${plan().name}</b>. ${plan().desc} Balanseøkten kan du ta som ekstra når du vil.</p>
-      <div class="slist">${[...new Set([...plan().cycle.filter(x => x !== 'hvile'), 'balanse'])].map(k => [k, SESS[k]]).map(([k, s]) => `<a class="scard" href="#okt-${k}" style="text-decoration:none"><h3>${s.name}</h3><span class="t">${s.minutes} min</span><p>${s.sub} · ${s.list.map(x => EX[x].name).join(', ')}</p></a>`).join('')}</div></div>`;
+      <p class="ask">Plan: <b>${plan().name}</b>. ${plan().desc}${extras().length ? ` ${extras().map(k => SESS[k].name).join(' og ')} kan du ta som ekstra når du vil.` : ''}</p>
+      <div class="slist">${[...new Set([...plan().cycle.filter(x => x !== 'hvile'), ...extras()])].map(k => [k, SESS[k]]).map(([k, s]) => `<a class="scard" href="#okt-${k}" style="text-decoration:none"><h3>${s.name}</h3><span class="t">${s.minutes} min</span><p>${s.sub} · ${s.list.map(x => EX[x].name).join(', ')}</p></a>`).join('')}</div></div>`;
   }
   function vSession(k) {
     const s = SESS[k]; if (!s) return vSessions();
@@ -277,7 +280,7 @@
     app.innerHTML = `<div class="wrap"><div class="bar">${backBtn()}</div><h1 class="hello" style="font-size:1.9rem">Innstillinger</h1>
       <h2 class="sec">Tekststørrelse</h2>
       <div class="sizes" role="group">${[['normal', 'Normal'], ['stor', 'Stor'], ['ekstra', 'Ekstra stor']].map(([v, l]) => `<button data-size="${v}" aria-pressed="${st.size === v}">${l}</button>`).join('')}</div>
-      <h2 class="sec">Treningsplan</h2>
+      <h2 class="sec">${P.planLabel || 'Treningsplan'}</h2>
       <div class="more" style="margin-top:0">${Object.entries(P.plans).map(([k, p]) => `<button class="row" data-plan="${k}"><span class="ic">${I.list}</span><div><b>${p.name}${p.tag ? ' (' + p.tag.toLowerCase() + ')' : ''}${plan() === p ? ' ✓' : ''}</b><span>${p.desc}</span></div></button>`).join('')}</div>
       <h2 class="sec">Visning</h2>
       <div class="more" style="margin-top:0">

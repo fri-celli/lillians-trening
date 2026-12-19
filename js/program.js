@@ -122,7 +122,7 @@ window.PROGRAM = {
       ]
     },
     'tahev': {
-      name: 'Tåhev med manualer', load: { legger: 90, mage: 10 }, kit: 'To manualer',
+      name: 'Tåhev med manualer', load: { legger: 100 }, kit: 'To manualer',
       dose: '3 runder × 15', sets: 3, reps: '15 ganger', rest: 45,
       steps: ['Stå rett med en manual i hver hånd.', 'Gå opp på tærne så høyt du klarer, og hold et sekund.', 'Senk rolig ned på hælene.'],
       tip: 'Tyngre: gjør den på ett bein, med en hånd mot veggen.',
